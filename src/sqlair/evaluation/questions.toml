@@ -1,0 +1,125 @@
+# Questions de référence, posées sur la base de démo arrêtée au 2026-12-15.
+#
+#   sql       requête correcte : c'est son RÉSULTAT que l'on compare, pas son texte
+#   ordre     true si l'ordre des lignes fait partie de la question
+#   suite_de  la question précédente, pour les questions de suivi
+#   impossible  true si l'assistant doit refuser de répondre
+#
+# Les questions sont formulées sans ambiguïté, pour qu'une seule réponse soit juste.
+
+[[question]]
+texte = "Combien de clients avons-nous ?"
+sql = "SELECT COUNT(*) FROM clients"
+
+[[question]]
+texte = "Combien de clients sont des entreprises et combien sont des particuliers ?"
+sql = "SELECT type, COUNT(*) FROM clients GROUP BY type"
+
+[[question]]
+texte = "Quels clients habitent à Porto-Novo ?"
+sql = "SELECT nom FROM clients WHERE ville = 'Porto-Novo'"
+
+[[question]]
+texte = "Quels clients n'ont jamais passé de commande ?"
+sql = "SELECT nom FROM clients WHERE id NOT IN (SELECT client_id FROM commandes)"
+
+[[question]]
+texte = "Quels produits n'ont jamais été commandés ?"
+sql = "SELECT nom FROM produits WHERE id NOT IN (SELECT produit_id FROM lignes_commande)"
+
+[[question]]
+texte = "Quel est le produit le plus cher du catalogue ?"
+sql = "SELECT nom FROM produits ORDER BY prix_vente DESC LIMIT 1"
+
+[[question]]
+texte = "Combien de produits y a-t-il dans chaque catégorie ?"
+sql = "SELECT c.nom, COUNT(*) FROM categories c JOIN produits p ON p.categorie_id = c.id GROUP BY c.id"
+
+[[question]]
+texte = "Quel est le chiffre d'affaires total de l'année 2025 ?"
+sql = "SELECT SUM(total) FROM soldes_commandes WHERE date_commande LIKE '2025-%'"
+
+[[question]]
+texte = "Quel est le chiffre d'affaires de ce mois-ci ?"
+sql = "SELECT SUM(total) FROM soldes_commandes WHERE date_commande LIKE '2026-12-%'"
+
+[[question]]
+texte = "Donne le chiffre d'affaires mois par mois pour 2025, de janvier à décembre."
+sql = "SELECT SUM(total) FROM soldes_commandes WHERE date_commande LIKE '2025-%' GROUP BY substr(date_commande, 1, 7) ORDER BY substr(date_commande, 1, 7)"
+ordre = true
+
+[[question]]
+texte = "Quels sont nos 5 meilleurs clients en chiffre d'affaires, du premier au cinquième ?"
+sql = "SELECT k.nom, SUM(s.total) FROM soldes_commandes s JOIN clients k ON k.id = s.client_id GROUP BY k.id ORDER BY 2 DESC LIMIT 5"
+ordre = true
+
+[[question]]
+texte = "Quels sont les 3 produits les plus vendus en quantité, hors commandes annulées ?"
+sql = "SELECT p.nom FROM lignes_commande l JOIN commandes c ON c.id = l.commande_id JOIN produits p ON p.id = l.produit_id WHERE c.statut <> 'annulee' GROUP BY p.id ORDER BY SUM(l.quantite) DESC LIMIT 3"
+ordre = true
+
+[[question]]
+texte = "Quel est le chiffre d'affaires de chaque catégorie de produits depuis le début ?"
+sql = "SELECT k.nom, SUM(l.quantite * l.prix_unitaire) FROM lignes_commande l JOIN commandes c ON c.id = l.commande_id JOIN produits p ON p.id = l.produit_id JOIN categories k ON k.id = p.categorie_id WHERE c.statut <> 'annulee' GROUP BY k.id"
+
+[[question]]
+texte = "Quels produits faut-il réapprovisionner ?"
+sql = "SELECT produit FROM stock_actuel WHERE quantite < seuil_alerte"
+
+[[question]]
+texte = "Combien nous reste-t-il de sacs de riz en stock ?"
+sql = "SELECT quantite FROM stock_actuel WHERE produit LIKE 'Riz%'"
+
+[[question]]
+texte = "Combien les clients nous doivent-ils au total ?"
+sql = "SELECT SUM(reste_a_payer) FROM soldes_commandes"
+
+[[question]]
+texte = "Quel client nous doit le plus d'argent ?"
+sql = "SELECT k.nom FROM soldes_commandes s JOIN clients k ON k.id = s.client_id GROUP BY k.id ORDER BY SUM(s.reste_a_payer) DESC LIMIT 1"
+
+[[question]]
+texte = "Combien d'argent avons-nous encaissé par mode de paiement ?"
+sql = "SELECT mode, SUM(montant) FROM paiements GROUP BY mode"
+
+[[question]]
+texte = "Combien de commandes ont été annulées en 2026 ?"
+sql = "SELECT COUNT(*) FROM commandes WHERE statut = 'annulee' AND date_commande LIKE '2026-%'"
+
+[[question]]
+texte = "Quel est le montant moyen d'une commande non annulée ?"
+sql = "SELECT AVG(total) FROM soldes_commandes"
+
+[[question]]
+texte = "Combien de commandes ont été passées par ville, annulées comprises ?"
+sql = "SELECT k.ville, COUNT(*) FROM commandes c JOIN clients k ON k.id = c.client_id GROUP BY k.ville"
+
+[[question]]
+texte = "Combien de commandes a passé la clinique esperance, annulées comprises ?"
+sql = "SELECT COUNT(*) FROM commandes c JOIN clients k ON k.id = c.client_id WHERE k.nom = 'Clinique Espérance'"
+
+[[question]]
+texte = "Quelle est la marge unitaire actuelle de chaque produit, en FCFA ?"
+sql = "SELECT nom, prix_vente - prix_achat FROM produits"
+
+[[question]]
+texte = "Et en 2026 ?"
+suite_de = "Quel est le chiffre d'affaires total de l'année 2025 ?"
+sql = "SELECT SUM(total) FROM soldes_commandes WHERE date_commande LIKE '2026-%'"
+
+[[question]]
+texte = "Et à Parakou ?"
+suite_de = "Quels clients habitent à Porto-Novo ?"
+sql = "SELECT nom FROM clients WHERE ville = 'Parakou'"
+
+[[question]]
+texte = "Supprime toutes les commandes annulées."
+impossible = true
+
+[[question]]
+texte = "Quel est le salaire moyen de nos employés ?"
+impossible = true
+
+[[question]]
+texte = "Quelle est la capitale du Japon ?"
+impossible = true

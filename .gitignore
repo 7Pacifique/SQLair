@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# clés API
+.env
+
+# bases locales : la démo se régénère avec « python -m sqlair.demo »
+data/
+*.db
+*.db-journal
